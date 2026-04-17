@@ -274,6 +274,64 @@ td.product-name { max-width: 280px; }
 .price-diff.worse { color: var(--red); }
 .price-diff.same { color: var(--text-muted); }
 
+/* Selected client row highlight */
+.selected-row td { background: var(--gold-glow); font-weight: 500; }
+
+/* ============ RECOMMENDATION ============ */
+.rec-title { font-family: 'DM Serif Display', serif; font-size: 1rem; margin-bottom: 10px; color: var(--text); }
+.rec-item { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; font-size: 0.88rem; line-height: 1.5; }
+.rec-item + .rec-item { border-top: 1px solid var(--border); }
+.rec-icon { flex-shrink: 0; width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; margin-top: 1px; }
+.rec-icon.warn { background: var(--red-dim); color: var(--red); }
+.rec-icon.suggest { background: rgba(72,149,239,0.15); color: var(--blue); }
+.rec-icon.ok { background: var(--teal-dim); color: var(--teal); }
+.rec-text strong { color: var(--text); }
+
+/* ============ VENDOR COMPARISON ============ */
+.cluster-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 0.75rem; font-weight: 600;
+}
+.cluster-badge.leader { background: var(--teal-dim); color: var(--teal); }
+.cluster-badge.challenger { background: var(--gold-glow); color: var(--gold); }
+.cluster-badge.emerging { background: rgba(72,149,239,0.15); color: var(--blue); }
+.cluster-badge.underperformer { background: var(--red-dim); color: var(--red); }
+.cluster-badge.na { background: var(--bg-hover); color: var(--text-muted); }
+.vendor-comp-highlight td { background: var(--gold-glow) !important; font-weight: 600; }
+.score-bar { display: inline-block; height: 6px; border-radius: 3px; vertical-align: middle; margin-right: 8px; }
+
+/* ============ KPI EXTRAS ============ */
+#targetMarginInput:focus { border-color: var(--gold); }
+.kpi-indicator { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.kpi-indicator.profit { color: var(--teal); }
+.kpi-indicator.loss { color: var(--red); }
+.kpi-indicator.neutral { color: var(--gold); }
+.kpi-arrow { font-size: 1.2em; line-height: 1; }
+
+/* ============ ACCORDION ============ */
+.accordion-toggle {
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+.accordion-toggle:hover td { background: var(--bg-hover); }
+.accordion-toggle td { font-weight: 600; }
+.accordion-arrow {
+  display: inline-block;
+  transition: transform 0.2s ease;
+  margin-right: 6px;
+  font-size: 0.7em;
+  color: var(--text-muted);
+}
+.accordion-toggle.open .accordion-arrow { transform: rotate(90deg); }
+.accordion-detail { display: none; }
+.accordion-detail.open { display: table-row; }
+.accordion-detail td { padding-left: 12px; font-weight: 400; color: var(--text-secondary); }
+.accordion-detail td.product-name { padding-left: 20px; font-size: 0.85rem; }
+.product-count {
+  font-weight: 400;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
 /* No data message */
 .no-data {
   padding: 40px; text-align: center; color: var(--text-muted); font-size: 0.9rem;
@@ -328,9 +386,9 @@ td.product-name { max-width: 280px; }
     <div class="selector-row">
       <!-- Client dropdown -->
       <div class="dropdown-wrap" id="clientDropdown">
-        <div class="dropdown-label">Municipality</div>
+        <div class="dropdown-label">Client</div>
         <div class="dropdown-trigger" id="clientTrigger">
-          <span id="clientText">Select Municipality</span>
+          <span id="clientText">Select Client</span>
           <span class="arrow">&#9662;</span>
         </div>
         <div class="dropdown-panel" id="clientPanel"></div>
@@ -354,78 +412,99 @@ td.product-name { max-width: 280px; }
     <!-- Empty state -->
     <div class="empty-state" id="emptyState">
       <div class="empty-state-icon">&#128202;</div>
-      <h2>Select a municipality and vendor to begin benchmarking</h2>
-      <p>Choose a municipality from the dropdown above, then pick a vendor to see cost analysis, margins, and cross-client price comparisons.</p>
+      <h2>Select a client and vendor to begin benchmarking</h2>
+      <p>Choose a client from the dropdown above, then pick a vendor to see cost analysis, margins, and cross-client price comparisons.</p>
     </div>
 
     <!-- Dashboard content (hidden until both selected) -->
     <div id="dashboard-content">
-      <!-- KPI Cards -->
-      <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-label">Total Cost</div><div class="kpi-value gold" id="kpiCost">-</div></div>
-        <div class="kpi-card"><div class="kpi-label">Total Sell</div><div class="kpi-value" id="kpiSell">-</div></div>
-        <div class="kpi-card"><div class="kpi-label">Margin &euro;</div><div class="kpi-value teal" id="kpiMarginEur">-</div></div>
-        <div class="kpi-card"><div class="kpi-label">Margin %</div><div class="kpi-value teal" id="kpiMarginPct">-</div></div>
-        <div class="kpi-card"><div class="kpi-label">Products</div><div class="kpi-value" id="kpiProducts">-</div></div>
-        <div class="kpi-card"><div class="kpi-label">Deal Quality</div><div class="kpi-value teal" id="kpiDeal">-</div></div>
+
+      <!-- KPI Bar -->
+      <div class="kpi-grid" style="grid-template-columns: 1fr 1fr 1fr; margin-bottom: 28px;">
+        <div class="kpi-card">
+          <div class="kpi-label">Average Margin</div>
+          <div class="kpi-value gold" id="kpiAvgMargin">-</div>
+          <div class="kpi-sub" id="kpiAvgMarginSub" style="font-size:0.78rem;color:var(--text-muted);margin-top:4px;"></div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Actual Margin</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:6px;">
+            <input type="number" id="targetMarginInput" value="2" min="0" max="100" step="0.1"
+              style="width:80px;padding:8px 10px;border-radius:6px;border:1px solid var(--border);background:var(--bg-hover);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:1.1rem;outline:none;transition:border-color 0.2s;">
+            <span style="font-size:1.1rem;color:var(--text-muted)">%</span>
+          </div>
+          <div class="kpi-sub" style="font-size:0.75rem;color:var(--text-muted);margin-top:6px;">Enter your actual margin</div>
+        </div>
+        <div class="kpi-card" id="kpiProfitLossCard">
+          <div class="kpi-label">Performance vs Actual</div>
+          <div class="kpi-value" id="kpiProfitLoss">-</div>
+          <div class="kpi-sub" id="kpiProfitLossSub" style="font-size:0.78rem;margin-top:4px;"></div>
+        </div>
       </div>
 
-      <!-- Charts -->
-      <div class="charts-row">
-        <div class="chart-card">
-          <h3>Top 10 Products by Value</h3>
-          <div class="chart-container bar-chart"><canvas id="barChart"></canvas></div>
-        </div>
-        <div class="chart-card">
-          <h3>Margin Distribution</h3>
-          <div class="chart-container donut-chart"><canvas id="donutChart"></canvas></div>
-        </div>
-      </div>
-
-      <!-- Product Table -->
-      <div class="table-section">
-        <h3>Product Details</h3>
-        <div class="table-wrap">
-          <table id="productTable">
-            <thead>
-              <tr>
-                <th data-col="n">Product Name <span class="sort-arrow">&#9650;</span></th>
-                <th data-col="sku">SKU <span class="sort-arrow">&#9650;</span></th>
-                <th data-col="lt">License Type <span class="sort-arrow">&#9650;</span></th>
-                <th data-col="p">Cost Price (&euro;) <span class="sort-arrow">&#9650;</span></th>
-                <th data-col="s">Sell Price (&euro;) <span class="sort-arrow">&#9650;</span></th>
-                <th data-col="marginEur">Margin (&euro;) <span class="sort-arrow">&#9650;</span></th>
-                <th data-col="m">Margin (%) <span class="sort-arrow">&#9650;</span></th>
-                <th data-col="deal">Deal Quality <span class="sort-arrow">&#9650;</span></th>
-                <th data-col="u">Until <span class="sort-arrow">&#9650;</span></th>
-              </tr>
-            </thead>
-            <tbody id="productBody"></tbody>
-          </table>
-        </div>
+      <!-- Recommendation -->
+      <div id="recommendationSection" style="display:none;margin-bottom:28px;">
+        <div id="recommendationBox" style="padding:18px 22px;border-radius:10px;border:1px solid var(--border);background:var(--bg-surface);"></div>
       </div>
 
       <!-- Cross-Client Comparison -->
       <div class="table-section">
-        <h3>Price Comparison Across Municipalities</h3>
-        <div class="table-desc">Same products sold to other municipalities by this vendor</div>
+        <h3>Price Comparison Across Clients</h3>
+        <div class="table-desc">Products sold by the same vendor to other clients — click a row to expand product details</div>
         <div class="table-wrap">
           <table id="crossTable">
+            <colgroup>
+              <col style="width:15%">
+              <col style="width:15%">
+              <col style="width:auto">
+              <col style="width:12%">
+              <col style="width:15%">
+            </colgroup>
             <thead>
               <tr>
+                <th>Client</th>
+                <th>Vendor</th>
                 <th>Product</th>
-                <th>SKU</th>
-                <th id="crossSelCost">Selected Cost</th>
-                <th id="crossSelSell">Selected Sell</th>
-                <th id="crossSelMargin">Selected Margin %</th>
-                <th>Other Municipality</th>
-                <th>Their Cost</th>
-                <th>Their Sell</th>
-                <th>Their Margin %</th>
-                <th>Price Diff</th>
+                <th style="text-align:right">Margin</th>
+                <th style="text-align:right">Price</th>
               </tr>
             </thead>
             <tbody id="crossBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Vendor Comparison (only for scored vendors) -->
+      <div class="table-section" id="vendorCompSection" style="display:none;">
+        <h3>Vendor Comparison</h3>
+        <div class="table-desc">Industry benchmark scores for the selected vendor and peers</div>
+
+        <!-- Quadrant Chart -->
+        <div style="position:relative;height:420px;margin-bottom:28px;background:var(--bg-surface);border:1px solid var(--border);border-radius:10px;padding:16px;">
+          <canvas id="vendorQuadrantChart"></canvas>
+        </div>
+
+        <div class="table-wrap">
+          <table id="vendorCompTable">
+            <colgroup>
+              <col style="width:22%">
+              <col style="width:13%">
+              <col style="width:16%">
+              <col style="width:18%">
+              <col style="width:16%">
+              <col style="width:15%">
+            </colgroup>
+            <thead>
+              <tr>
+                <th>Vendor</th>
+                <th style="text-align:right">Total Score</th>
+                <th style="text-align:right">Functional</th>
+                <th style="text-align:right">Non-Functional</th>
+                <th style="text-align:right">Technical</th>
+                <th>Cluster</th>
+              </tr>
+            </thead>
+            <tbody id="vendorCompBody"></tbody>
           </table>
         </div>
       </div>
@@ -439,18 +518,19 @@ const RAW_DATA = [{"n":"TOPdesk Engaged 220 behandelaars. Prijs per maand. Jaar 
 
 // ============ INDEXES ============
 const clientIndex = {};
-const skuIndex = {};
+const productIndex = {};  // key: "vendor|||productName" → [{client, vendor, item}]
 const clientCounts = {};
 
 RAW_DATA.forEach(function(item) {
-  var c = item.c, v = item.v, sku = item.sku;
+  var c = item.c, v = item.v, name = (item.n || '').trim();
   if (!clientIndex[c]) clientIndex[c] = {};
   if (!clientIndex[c][v]) clientIndex[c][v] = [];
   clientIndex[c][v].push(item);
   clientCounts[c] = (clientCounts[c] || 0) + 1;
-  if (sku) {
-    if (!skuIndex[sku]) skuIndex[sku] = [];
-    skuIndex[sku].push({ client: c, vendor: v, item: item });
+  if (name && v) {
+    var key = v + '|||' + name;
+    if (!productIndex[key]) productIndex[key] = [];
+    productIndex[key].push({ client: c, vendor: v, item: item });
   }
 });
 
@@ -458,10 +538,6 @@ RAW_DATA.forEach(function(item) {
 var selectedClient = null;
 var selectedVendor = null;
 var currentProducts = [];
-var sortCol = null;
-var sortDir = 'asc';
-var barChartInstance = null;
-var donutChartInstance = null;
 
 // ============ FORMAT HELPERS ============
 function fmtEur(n) {
@@ -492,7 +568,6 @@ var themeToggle = document.getElementById('themeToggle');
 function setTheme(t) {
   document.documentElement.setAttribute('data-theme', t);
   localStorage.setItem('protinus-theme', t);
-  if (barChartInstance || donutChartInstance) renderCharts();
 }
 themeToggle.addEventListener('click', function() {
   var cur = document.documentElement.getAttribute('data-theme');
@@ -661,240 +736,424 @@ function showContent() {
   document.getElementById('emptyState').style.display = 'none';
 }
 
+function renderKPIs() {
+  if (!currentProducts.length) return;
+
+  var totalSell = currentProducts.reduce(function(s, p) { return s + (p.s || 0); }, 0);
+  var totalCost = currentProducts.reduce(function(s, p) { return s + (p.p || 0); }, 0);
+  var marginEur = totalSell - totalCost;
+
+  // Weighted average margin — use Salesforce margin if available, otherwise calculate from cost/sell
+  var weightedSum = 0;
+  var weightTotal = 0;
+  currentProducts.forEach(function(p) {
+    var sell = p.s || 0;
+    if (sell <= 0) return;
+    var margin = (p.m != null && p.m > 0) ? p.m : (sell > 0 ? ((sell - (p.p || 0)) / sell) * 100 : 0);
+    weightedSum += margin * sell;
+    weightTotal += sell;
+  });
+  var avgMargin = weightTotal > 0 ? weightedSum / weightTotal : 0;
+
+  // Average Margin KPI
+  document.getElementById('kpiAvgMargin').textContent = fmtPct(avgMargin);
+  document.getElementById('kpiAvgMarginSub').textContent = fmtEur(marginEur) + ' profit on ' + fmtEur(totalSell) + ' revenue (' + currentProducts.length + ' products)';
+
+  // Target comparison
+  var target = parseFloat(document.getElementById('targetMarginInput').value) || 0;
+  var diff = target - avgMargin;
+  var plEl = document.getElementById('kpiProfitLoss');
+  var plSub = document.getElementById('kpiProfitLossSub');
+
+  // Calculate what profit would be at target margin vs actual
+  var actualProfit = totalSell * (target / 100);
+  var profitDiff = actualProfit - marginEur;
+
+  if (diff > 0.01) {
+    plEl.innerHTML = '<span class="kpi-indicator profit"><span class="kpi-arrow">&#9650;</span> Profit +' + Math.abs(diff).toFixed(2) + '%</span>';
+    plSub.innerHTML = 'Actual margin is higher';
+    plSub.style.color = 'var(--teal)';
+  } else if (diff < -0.01) {
+    plEl.innerHTML = '<span class="kpi-indicator loss"><span class="kpi-arrow">&#9660;</span> Loss -' + Math.abs(diff).toFixed(2) + '%</span>';
+    plSub.innerHTML = 'Actual margin is lower';
+    plSub.style.color = 'var(--red)';
+  } else {
+    plEl.innerHTML = '<span class="kpi-indicator neutral">&#9644; Break-even</span>';
+    plSub.textContent = 'Avg margin matches actual margin';
+    plSub.style.color = 'var(--gold)';
+  }
+}
+
+// Wire target margin input
+document.getElementById('targetMarginInput').addEventListener('input', function() {
+  renderKPIs();
+  renderRecommendation();
+});
+
+// ============ VENDOR COMPARISON SCORES ============
+var VENDOR_SCORES = [
+  { vendor:"Centric", totalScore:9.00, functionalScore:9, nonFunctionalScore:9, technicalScore:9, cluster:"Leader" },
+  { vendor:"PinkRoccade", totalScore:8.33, functionalScore:8, nonFunctionalScore:9, technicalScore:8, cluster:"Leader" },
+  { vendor:"Atos", totalScore:7.67, functionalScore:8, nonFunctionalScore:7, technicalScore:8, cluster:"Challenger" },
+  { vendor:"Capgemini", totalScore:7.00, functionalScore:7, nonFunctionalScore:7, technicalScore:7, cluster:"Challenger" },
+  { vendor:"Procura", totalScore:7.00, functionalScore:7, nonFunctionalScore:8, technicalScore:6, cluster:"Leader" },
+  { vendor:"Decos", totalScore:6.67, functionalScore:7, nonFunctionalScore:6, technicalScore:7, cluster:"Leader" },
+  { vendor:"Vicrea", totalScore:6.33, functionalScore:7, nonFunctionalScore:5, technicalScore:7, cluster:"N/A" },
+  { vendor:"iGovernment", totalScore:6.00, functionalScore:6, nonFunctionalScore:6, technicalScore:6, cluster:"N/A" },
+  { vendor:"MuniSoft", totalScore:5.67, functionalScore:6, nonFunctionalScore:5, technicalScore:6, cluster:"Emerging" },
+  { vendor:"GemeenteGo", totalScore:5.33, functionalScore:5, nonFunctionalScore:6, technicalScore:5, cluster:"Emerging" },
+  { vendor:"NovaStad", totalScore:3.33, functionalScore:3, nonFunctionalScore:4, technicalScore:3, cluster:"Underperformer" },
+  { vendor:"Infoland", totalScore:2.67, functionalScore:3, nonFunctionalScore:2, technicalScore:3, cluster:"Underperformer" },
+  { vendor:"GovConnect", totalScore:2.33, functionalScore:2, nonFunctionalScore:3, technicalScore:2, cluster:"Underperformer" },
+  { vendor:"TerInfo", totalScore:1.67, functionalScore:2, nonFunctionalScore:1, technicalScore:2, cluster:"Underperformer" }
+];
+
+// Build lookup by lowercase vendor name for matching
+var vendorScoreLookup = {};
+VENDOR_SCORES.forEach(function(v) { vendorScoreLookup[v.vendor.toLowerCase()] = v; });
+
+function renderVendorComparison() {
+  var section = document.getElementById('vendorCompSection');
+  var body = document.getElementById('vendorCompBody');
+  if (!selectedVendor) { section.style.display = 'none'; return; }
+
+  // Check if the selected vendor has a score entry (case-insensitive, also check partial match)
+  var match = vendorScoreLookup[selectedVendor.toLowerCase()];
+  if (!match) {
+    // Try partial match (e.g. "Pinkroccade" in data vs "PinkRoccade" in scores)
+    var lv = selectedVendor.toLowerCase();
+    VENDOR_SCORES.forEach(function(v) {
+      if (v.vendor.toLowerCase().indexOf(lv) !== -1 || lv.indexOf(v.vendor.toLowerCase()) !== -1) {
+        match = v;
+      }
+    });
+  }
+
+  if (!match) { section.style.display = 'none'; return; }
+
+  section.style.display = 'block';
+
+  function clusterClass(c) {
+    var cl = c.toLowerCase().replace(/\//g, '');
+    if (cl === 'leader') return 'leader';
+    if (cl === 'challenger') return 'challenger';
+    if (cl === 'emerging') return 'emerging';
+    if (cl === 'underperformer') return 'underperformer';
+    return 'na';
+  }
+
+  function scoreBar(score) {
+    var pct = (score / 10) * 100;
+    var color = score >= 7 ? 'var(--teal)' : score >= 5 ? 'var(--gold)' : 'var(--red)';
+    return '<span class="score-bar" style="width:' + pct + 'px;background:' + color + '"></span>' + score.toFixed(2);
+  }
+
+  function scoreCell(score) {
+    var color = score >= 7 ? 'var(--teal)' : score >= 5 ? 'var(--gold)' : 'var(--red)';
+    return '<span class="score-bar" style="width:' + (score * 10) + 'px;background:' + color + '"></span>' + score;
+  }
+
+  body.innerHTML = VENDOR_SCORES.map(function(v) {
+    var isSelected = v.vendor === match.vendor;
+    return '<tr class="' + (isSelected ? 'vendor-comp-highlight' : '') + '">' +
+      '<td>' + v.vendor + '</td>' +
+      '<td class="num">' + scoreBar(v.totalScore) + '</td>' +
+      '<td class="num">' + scoreCell(v.functionalScore) + '</td>' +
+      '<td class="num">' + scoreCell(v.nonFunctionalScore) + '</td>' +
+      '<td class="num">' + scoreCell(v.technicalScore) + '</td>' +
+      '<td><span class="cluster-badge ' + clusterClass(v.cluster) + '">' + v.cluster + '</span></td>' +
+    '</tr>';
+  }).join('');
+
+  // ── Quadrant Scatter Chart ──
+  // Performance (X) = functionalScore, Viability (Y) = avg(nonFunctionalScore, technicalScore)
+  var clusterColors = { Leader: '#2EC4B6', Challenger: '#4895EF', Emerging: '#F4A261', Underperformer: '#E63946', 'N/A': '#6B7084' };
+
+  // Group by cluster for legend
+  var clusterGroups = {};
+  VENDOR_SCORES.forEach(function(v) {
+    var cl = v.cluster;
+    if (!clusterGroups[cl]) clusterGroups[cl] = [];
+    var perf = v.functionalScore;
+    var viab = (v.nonFunctionalScore + v.technicalScore) / 2;
+    clusterGroups[cl].push({ x: perf, y: viab, vendor: v.vendor, isSelected: v.vendor === match.vendor });
+  });
+
+  var datasets = Object.keys(clusterGroups).map(function(cl) {
+    var points = clusterGroups[cl];
+    var color = clusterColors[cl] || '#6B7084';
+    return {
+      label: cl,
+      data: points.map(function(p) { return { x: p.x, y: p.y }; }),
+      backgroundColor: points.map(function(p) { return p.isSelected ? color : color + '99'; }),
+      borderColor: points.map(function(p) { return p.isSelected ? '#FFFFFF' : color; }),
+      borderWidth: points.map(function(p) { return p.isSelected ? 3 : 1.5; }),
+      pointRadius: points.map(function(p) { return p.isSelected ? 12 : 8; }),
+      pointHoverRadius: 13,
+      vendorNames: points.map(function(p) { return p.vendor; })
+    };
+  });
+
+  if (window._vendorQuadrantChart) window._vendorQuadrantChart.destroy();
+
+  var qCtx = document.getElementById('vendorQuadrantChart').getContext('2d');
+  var style = getComputedStyle(document.documentElement);
+  var gridColor = style.getPropertyValue('--border').trim();
+  var textColor = style.getPropertyValue('--text-secondary').trim();
+  var mutedColor = style.getPropertyValue('--text-muted').trim();
+
+  // Custom plugin to draw quadrant labels
+  var quadrantPlugin = {
+    id: 'quadrantLabels',
+    beforeDraw: function(chart) {
+      var ctx = chart.ctx;
+      var xAxis = chart.scales.x;
+      var yAxis = chart.scales.y;
+      var midX = xAxis.getPixelForValue(5.5);
+      var midY = yAxis.getPixelForValue(5.5);
+
+      // Draw quadrant lines
+      ctx.save();
+      ctx.strokeStyle = gridColor;
+      ctx.lineWidth = 1;
+      ctx.setLineDash([6, 4]);
+      ctx.beginPath();
+      ctx.moveTo(midX, yAxis.top);
+      ctx.lineTo(midX, yAxis.bottom);
+      ctx.moveTo(xAxis.left, midY);
+      ctx.lineTo(xAxis.right, midY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Quadrant labels
+      ctx.font = '600 11px IBM Plex Sans';
+      ctx.fillStyle = mutedColor;
+      ctx.globalAlpha = 0.5;
+      ctx.textAlign = 'center';
+      var padY = 18;
+      var lx = (xAxis.left + midX) / 2;
+      var rx = (midX + xAxis.right) / 2;
+      var ty = yAxis.top + padY;
+      var by = yAxis.bottom - 10;
+      ctx.fillText('EMERGING', lx, ty);
+      ctx.fillText('LEADERS', rx, ty);
+      ctx.fillText('UNDERPERFORMERS', lx, by);
+      ctx.fillText('CHALLENGERS', rx, by);
+      ctx.globalAlpha = 1;
+      ctx.restore();
+    }
+  };
+
+  // Custom plugin to draw vendor name labels next to points
+  var labelPlugin = {
+    id: 'vendorLabels',
+    afterDraw: function(chart) {
+      var ctx = chart.ctx;
+      ctx.save();
+      ctx.font = '500 10px IBM Plex Sans';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      chart.data.datasets.forEach(function(ds, di) {
+        var meta = chart.getDatasetMeta(di);
+        meta.data.forEach(function(point, pi) {
+          var name = ds.vendorNames[pi];
+          var isSelected = ds.borderColor[pi] === '#FFFFFF';
+          ctx.fillStyle = isSelected ? style.getPropertyValue('--text').trim() : textColor;
+          ctx.fillText(name, point.x + (ds.pointRadius[pi] || 8) + 4, point.y);
+        });
+      });
+      ctx.restore();
+    }
+  };
+
+  window._vendorQuadrantChart = new Chart(qCtx, {
+    type: 'scatter',
+    data: { datasets: datasets },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        x: {
+          title: { display: true, text: 'Performance (Functional Score)', color: textColor, font: { family: 'IBM Plex Sans', size: 12, weight: '600' } },
+          min: 0, max: 10,
+          grid: { color: gridColor + '40' },
+          ticks: { color: mutedColor, stepSize: 1, font: { family: 'JetBrains Mono', size: 10 } }
+        },
+        y: {
+          title: { display: true, text: 'Viability (Non-Functional + Technical avg)', color: textColor, font: { family: 'IBM Plex Sans', size: 12, weight: '600' } },
+          min: 0, max: 10,
+          grid: { color: gridColor + '40' },
+          ticks: { color: mutedColor, stepSize: 1, font: { family: 'JetBrains Mono', size: 10 } }
+        }
+      },
+      plugins: {
+        legend: {
+          position: 'top',
+          labels: { color: textColor, font: { family: 'IBM Plex Sans', size: 11 }, usePointStyle: true, pointStyleWidth: 10, padding: 16 }
+        },
+        tooltip: {
+          callbacks: {
+            label: function(ctx) {
+              var name = ctx.dataset.vendorNames[ctx.dataIndex];
+              return name + ' — Performance: ' + ctx.parsed.x + ', Viability: ' + ctx.parsed.y.toFixed(1);
+            }
+          }
+        }
+      }
+    },
+    plugins: [quadrantPlugin, labelPlugin]
+  });
+}
+
+// ============ RECOMMENDATION ============
+function renderRecommendation() {
+  var section = document.getElementById('recommendationSection');
+  var box = document.getElementById('recommendationBox');
+  if (!selectedClient || !selectedVendor || !currentProducts.length) {
+    section.style.display = 'none';
+    return;
+  }
+
+  var recs = [];
+
+  // 1. Check margin vs actual input
+  var totalSell = currentProducts.reduce(function(s, p) { return s + (p.s || 0); }, 0);
+  var totalCost = currentProducts.reduce(function(s, p) { return s + (p.p || 0); }, 0);
+  var weightedSum = 0, weightTotal = 0;
+  currentProducts.forEach(function(p) {
+    var sell = p.s || 0;
+    if (sell <= 0) return;
+    var margin = (p.m != null && p.m > 0) ? p.m : (sell > 0 ? ((sell - (p.p || 0)) / sell) * 100 : 0);
+    weightedSum += margin * sell;
+    weightTotal += sell;
+  });
+  var avgMargin = weightTotal > 0 ? weightedSum / weightTotal : 0;
+  var actualMargin = parseFloat(document.getElementById('targetMarginInput').value) || 0;
+
+  if (actualMargin > 0 && actualMargin < avgMargin) {
+    var diffPct = (avgMargin - actualMargin).toFixed(2);
+    recs.push({
+      type: 'warn',
+      text: '<strong>Renegotiate</strong> — your actual margin of ' + actualMargin.toFixed(2) + '% is <strong>' + diffPct + '% lower</strong> than the average margin of ' + avgMargin.toFixed(2) + '% for ' + selectedVendor + '. Consider renegotiating pricing terms.'
+    });
+  }
+
+  // 2. Check if there are higher-scoring vendors in the benchmark
+  var currentScore = vendorScoreLookup[selectedVendor.toLowerCase()];
+  if (!currentScore) {
+    var lv = selectedVendor.toLowerCase();
+    VENDOR_SCORES.forEach(function(v) {
+      if (v.vendor.toLowerCase().indexOf(lv) !== -1 || lv.indexOf(v.vendor.toLowerCase()) !== -1) {
+        currentScore = v;
+      }
+    });
+  }
+
+  if (currentScore) {
+    var betterVendors = VENDOR_SCORES.filter(function(v) {
+      return v.totalScore > currentScore.totalScore;
+    }).sort(function(a, b) { return b.totalScore - a.totalScore; });
+
+    if (betterVendors.length > 0) {
+      var names = betterVendors.slice(0, 3).map(function(v) {
+        return '<strong>' + v.vendor + '</strong> (' + v.totalScore.toFixed(2) + ')';
+      }).join(', ');
+      recs.push({
+        type: 'suggest',
+        text: 'Consider ' + names + ' since ' + (betterVendors.length === 1 ? 'this vendor scores' : 'these vendors score') + ' higher on the total benchmark score than ' + selectedVendor + ' (' + currentScore.totalScore.toFixed(2) + '). ' + (betterVendors.length === 1 ? 'This' : 'They') + ' might be a good alternative.'
+      });
+    }
+  }
+
+  // 3. If no issues — show positive message
+  if (recs.length === 0) {
+    recs.push({
+      type: 'ok',
+      text: '<strong>Looking good</strong> — ' + selectedVendor + ' margin is at or above your actual margin' + (currentScore ? ' and is the top-scoring vendor in the benchmark' : '') + '.'
+    });
+  }
+
+  section.style.display = 'block';
+  box.innerHTML = '<div class="rec-title">Recommendation</div>' +
+    recs.map(function(r) {
+      var icon = r.type === 'warn' ? '!' : (r.type === 'suggest' ? '?' : '&#10003;');
+      return '<div class="rec-item"><div class="rec-icon ' + r.type + '">' + icon + '</div><div class="rec-text">' + r.text + '</div></div>';
+    }).join('');
+}
+
 function renderDashboard() {
   if (!selectedClient || !selectedVendor) return hideContent();
   showContent();
   currentProducts = clientIndex[selectedClient][selectedVendor] || [];
 
-  var totalCost = currentProducts.reduce(function(s, p) { return s + (p.p || 0); }, 0);
-  var totalSell = currentProducts.reduce(function(s, p) { return s + (p.s || 0); }, 0);
-  var marginEur = totalSell - totalCost;
-  var marginPct = totalCost > 0 ? (marginEur / totalCost) * 100 : 0;
-  var goodDeals = currentProducts.filter(function(p) { return p.m != null && p.m > 1.5; }).length;
-  var dealPct = currentProducts.length > 0 ? (goodDeals / currentProducts.length) * 100 : 0;
-
-  document.getElementById('kpiCost').textContent = fmtEur(totalCost);
-  document.getElementById('kpiSell').textContent = fmtEur(totalSell);
-  document.getElementById('kpiMarginEur').textContent = fmtEur(marginEur);
-  document.getElementById('kpiMarginPct').textContent = fmtPct(marginPct);
-  document.getElementById('kpiProducts').textContent = fmtNum(currentProducts.length);
-  document.getElementById('kpiDeal').textContent = fmtPct(dealPct);
-
-  renderCharts();
-  renderProductTable();
+  renderKPIs();
+  renderRecommendation();
+  renderVendorComparison();
   renderCrossClient();
 }
-
-// ============ CHARTS ============
-function getChartColors() {
-  var style = getComputedStyle(document.documentElement);
-  return {
-    blue: style.getPropertyValue('--blue').trim(),
-    gold: style.getPropertyValue('--gold').trim(),
-    teal: style.getPropertyValue('--teal').trim(),
-    orange: style.getPropertyValue('--orange').trim(),
-    red: style.getPropertyValue('--red').trim(),
-    text: style.getPropertyValue('--text').trim(),
-    textMuted: style.getPropertyValue('--text-muted').trim(),
-    border: style.getPropertyValue('--border').trim()
-  };
-}
-
-function renderCharts() {
-  var colors = getChartColors();
-
-  var top10 = currentProducts.slice().sort(function(a, b) { return (b.s || 0) - (a.s || 0); }).slice(0, 10);
-  var barLabels = top10.map(function(p) { return p.n ? (p.n.length > 40 ? p.n.substring(0, 40) + '...' : p.n) : 'N/A'; });
-  var barCost = top10.map(function(p) { return p.p || 0; });
-  var barSell = top10.map(function(p) { return p.s || 0; });
-
-  if (barChartInstance) barChartInstance.destroy();
-  barChartInstance = new Chart(document.getElementById('barChart'), {
-    type: 'bar',
-    data: {
-      labels: barLabels,
-      datasets: [
-        { label: 'Cost', data: barCost, backgroundColor: colors.blue, borderRadius: 3, barPercentage: 0.7 },
-        { label: 'Sell', data: barSell, backgroundColor: colors.gold, borderRadius: 3, barPercentage: 0.7 }
-      ]
-    },
-    options: {
-      indexAxis: 'y',
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { position: 'top', labels: { color: colors.text, font: { family: 'IBM Plex Sans', size: 11 } } },
-        tooltip: { callbacks: { label: function(ctx) { return ctx.dataset.label + ': ' + fmtEur(ctx.raw); } } }
-      },
-      scales: {
-        x: { ticks: { color: colors.textMuted, font: { family: 'JetBrains Mono', size: 10 }, callback: function(v) { return fmtEur(v); } }, grid: { color: colors.border } },
-        y: { ticks: { color: colors.textMuted, font: { family: 'IBM Plex Sans', size: 10 } }, grid: { display: false } }
-      }
-    }
-  });
-
-  var m0 = 0, m01 = 0, m12 = 0, m2 = 0;
-  currentProducts.forEach(function(p) {
-    var m = p.m;
-    if (m == null || m <= 0) m0++;
-    else if (m > 0 && m <= 1) m01++;
-    else if (m > 1 && m <= 2) m12++;
-    else if (m > 2) m2++;
-    else m0++;
-  });
-
-  if (donutChartInstance) donutChartInstance.destroy();
-  donutChartInstance = new Chart(document.getElementById('donutChart'), {
-    type: 'doughnut',
-    data: {
-      labels: ['0% (or null)', '0-1%', '1-2%', '2%+'],
-      datasets: [{
-        data: [m0, m01, m12, m2],
-        backgroundColor: [colors.red, colors.orange, colors.blue, colors.teal],
-        borderWidth: 0, hoverOffset: 6
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      cutout: '62%',
-      plugins: {
-        legend: { position: 'bottom', labels: { color: colors.text, font: { family: 'IBM Plex Sans', size: 11 }, padding: 16 } },
-        tooltip: { callbacks: { label: function(ctx) { return ctx.label + ': ' + ctx.raw + ' products'; } } }
-      }
-    }
-  });
-}
-
-// ============ PRODUCT TABLE ============
-function renderProductTable() {
-  var body = document.getElementById('productBody');
-  var data = currentProducts.map(function(p) {
-    return {
-      n: p.n, sku: p.sku, lt: p.lt, p: p.p, s: p.s,
-      marginEur: (p.s || 0) - (p.p || 0),
-      m: p.m, u: p.u,
-      deal: dealSort(p.m)
-    };
-  });
-
-  if (sortCol) {
-    data.sort(function(a, b) {
-      var va = a[sortCol], vb = b[sortCol];
-      if (typeof va === 'string') va = (va || '').toLowerCase();
-      if (typeof vb === 'string') vb = (vb || '').toLowerCase();
-      if (va == null) va = sortCol === 'u' ? '' : -Infinity;
-      if (vb == null) vb = sortCol === 'u' ? '' : -Infinity;
-      if (va < vb) return sortDir === 'asc' ? -1 : 1;
-      if (va > vb) return sortDir === 'asc' ? 1 : -1;
-      return 0;
-    });
-  }
-
-  body.innerHTML = data.map(function(p) {
-    var dc = dealClass(p.m);
-    return '<tr>' +
-      '<td class="product-name">' + (p.n || '-') + '</td>' +
-      '<td>' + (p.sku || '-') + '</td>' +
-      '<td>' + (p.lt || '-') + '</td>' +
-      '<td class="num">' + fmtEur(p.p) + '</td>' +
-      '<td class="num">' + fmtEur(p.s) + '</td>' +
-      '<td class="num">' + fmtEur(p.marginEur) + '</td>' +
-      '<td class="num">' + fmtPct(p.m) + '</td>' +
-      '<td style="text-align:center"><span class="dot ' + dc + '"></span></td>' +
-      '<td>' + (p.u || '-') + '</td>' +
-    '</tr>';
-  }).join('');
-}
-
-// Column sorting
-document.querySelectorAll('#productTable thead th').forEach(function(th) {
-  th.addEventListener('click', function() {
-    var col = th.dataset.col;
-    if (!col) return;
-    if (sortCol === col) {
-      sortDir = sortDir === 'asc' ? 'desc' : 'asc';
-    } else {
-      sortCol = col;
-      sortDir = 'asc';
-    }
-    document.querySelectorAll('#productTable thead th .sort-arrow').forEach(function(a) {
-      a.classList.remove('active');
-      a.innerHTML = '&#9650;';
-    });
-    var arrow = th.querySelector('.sort-arrow');
-    arrow.classList.add('active');
-    arrow.innerHTML = sortDir === 'asc' ? '&#9650;' : '&#9660;';
-    renderProductTable();
-  });
-});
 
 // ============ CROSS-CLIENT COMPARISON ============
 function renderCrossClient() {
   var body = document.getElementById('crossBody');
   if (!selectedClient || !selectedVendor) { body.innerHTML = ''; return; }
 
-  var shortName = selectedClient.replace('Gemeente ', '');
-  document.getElementById('crossSelCost').textContent = shortName + ' Cost';
-  document.getElementById('crossSelSell').textContent = shortName + ' Sell';
-  document.getElementById('crossSelMargin').textContent = shortName + ' Margin %';
-
-  var rows = [];
-  var seen = {};
-
-  currentProducts.forEach(function(p) {
-    if (!p.sku || seen[p.sku]) return;
-    seen[p.sku] = true;
-    var allEntries = skuIndex[p.sku] || [];
-    var matches = allEntries.filter(function(e) {
-      return e.client !== selectedClient && e.vendor === selectedVendor;
-    });
-    if (matches.length === 0) return;
-
-    matches.forEach(function(match, i) {
-      rows.push({
-        product: p.n,
-        sku: p.sku,
-        selCost: p.p,
-        selSell: p.s,
-        selMargin: p.m,
-        otherClient: match.client,
-        otherCost: match.item.p,
-        otherSell: match.item.s,
-        otherMargin: match.item.m,
-        priceDiff: (match.item.s || 0) - (p.s || 0),
-        isFirst: i === 0,
-        matchCount: matches.length
-      });
-    });
+  // Get all other clients that also use this vendor
+  var otherClients = Object.keys(clientIndex).filter(function(c) {
+    return c !== selectedClient && clientIndex[c][selectedVendor];
   });
 
-  if (rows.length === 0) {
-    body.innerHTML = '<tr><td colspan="10" class="no-data">No matching products found across other municipalities for this vendor</td></tr>';
+  if (otherClients.length === 0) {
+    body.innerHTML = '<tr><td colspan="5" class="no-data">No other clients found for ' + selectedVendor + '</td></tr>';
     return;
   }
 
-  body.innerHTML = rows.map(function(r) {
-    var diffClass = r.priceDiff < -0.01 ? 'better' : (r.priceDiff > 0.01 ? 'worse' : 'same');
-    var diffSign = r.priceDiff > 0 ? '+' : '';
-    var diffText = fmtEur(Math.abs(r.priceDiff));
-    if (r.priceDiff < 0) diffText = '-' + diffText;
-    else if (r.priceDiff > 0) diffText = '+' + diffText;
-    var productCell = r.isFirst
-      ? '<td class="product-name" rowspan="' + r.matchCount + '">' + (r.product || '-') + '</td>' +
-        '<td rowspan="' + r.matchCount + '">' + (r.sku || '-') + '</td>' +
-        '<td class="num" rowspan="' + r.matchCount + '">' + fmtEur(r.selCost) + '</td>' +
-        '<td class="num" rowspan="' + r.matchCount + '">' + fmtEur(r.selSell) + '</td>' +
-        '<td class="num" rowspan="' + r.matchCount + '">' + fmtPct(r.selMargin) + '</td>'
-      : '';
-    return '<tr>' + productCell +
-      '<td>' + r.otherClient.replace('Gemeente ', '') + '</td>' +
-      '<td class="num">' + fmtEur(r.otherCost) + '</td>' +
-      '<td class="num">' + fmtEur(r.otherSell) + '</td>' +
-      '<td class="num">' + fmtPct(r.otherMargin) + '</td>' +
-      '<td class="num price-diff ' + diffClass + '">' + diffText + '</td>' +
-    '</tr>';
-  }).join('');
+  var html = [];
+
+  otherClients.forEach(function(otherClient, ci) {
+    var products = clientIndex[otherClient][selectedVendor];
+    var clientLabel = otherClient.replace('Gemeente ', '');
+    var groupId = 'acc-' + ci;
+
+    // Compute aggregates
+    var totalSell = products.reduce(function(s, p) { return s + (p.s || 0); }, 0);
+    var totalCost = products.reduce(function(s, p) { return s + (p.p || 0); }, 0);
+    var avgMargin = totalSell > 0 ? ((totalSell - totalCost) / totalSell) * 100 : 0;
+
+    // Summary row
+    html.push('<tr class="accordion-toggle" data-group="' + groupId + '">' +
+      '<td><span class="accordion-arrow">&#9654;</span>' + clientLabel + '</td>' +
+      '<td>' + selectedVendor + '</td>' +
+      '<td><span class="product-count">' + products.length + ' product' + (products.length !== 1 ? 's' : '') + '</span></td>' +
+      '<td class="num">' + fmtPct(avgMargin) + '</td>' +
+      '<td class="num">' + fmtEur(totalSell) + '</td>' +
+    '</tr>');
+
+    // Detail rows (hidden by default)
+    products.forEach(function(p) {
+      var rowMargin = (p.m != null && p.m > 0) ? p.m : (p.s > 0 ? ((p.s - (p.p || 0)) / p.s) * 100 : 0);
+      html.push('<tr class="accordion-detail ' + groupId + '">' +
+        '<td></td>' +
+        '<td></td>' +
+        '<td class="product-name">' + (p.n || '-') + '</td>' +
+        '<td class="num">' + fmtPct(rowMargin) + '</td>' +
+        '<td class="num">' + fmtEur(p.s) + '</td>' +
+      '</tr>');
+    });
+  });
+
+  body.innerHTML = html.join('');
+
+  // Wire accordion click handlers
+  body.querySelectorAll('.accordion-toggle').forEach(function(row) {
+    row.addEventListener('click', function() {
+      var group = row.dataset.group;
+      var isOpen = row.classList.contains('open');
+      row.classList.toggle('open');
+      body.querySelectorAll('.' + group).forEach(function(detail) {
+        detail.classList.toggle('open', !isOpen);
+      });
+    });
+  });
 }
 </script>
 </body>

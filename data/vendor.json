@@ -1,0 +1,114 @@
+[
+  {
+    "vendor": "Centric",
+    "totalScore": 9.00,
+    "functionalScore": 9,
+    "nonFunctionalScore": 9,
+    "technicalScore": 9,
+    "cluster": "Leader"
+  },
+  {
+    "vendor": "PinkRoccade",
+    "totalScore": 8.33,
+    "functionalScore": 8,
+    "nonFunctionalScore": 9,
+    "technicalScore": 8,
+    "cluster": "Leader"
+  },
+  {
+    "vendor": "Atos",
+    "totalScore": 7.67,
+    "functionalScore": 8,
+    "nonFunctionalScore": 7,
+    "technicalScore": 8,
+    "cluster": "Challenger"
+  },
+  {
+    "vendor": "Capgemini",
+    "totalScore": 7.00,
+    "functionalScore": 7,
+    "nonFunctionalScore": 7,
+    "technicalScore": 7,
+    "cluster": "Challenger"
+  },
+  {
+    "vendor": "Procura",
+    "totalScore": 7.00,
+    "functionalScore": 7,
+    "nonFunctionalScore": 8,
+    "technicalScore": 6,
+    "cluster": "Leader"
+  },
+  {
+    "vendor": "Decos",
+    "totalScore": 6.67,
+    "functionalScore": 7,
+    "nonFunctionalScore": 6,
+    "technicalScore": 7,
+    "cluster": "Leader"
+  },
+  {
+    "vendor": "Vicrea",
+    "totalScore": 6.33,
+    "functionalScore": 7,
+    "nonFunctionalScore": 5,
+    "technicalScore": 7,
+    "cluster": "N/A"
+  },
+  {
+    "vendor": "iGovernment",
+    "totalScore": 6.00,
+    "functionalScore": 6,
+    "nonFunctionalScore": 6,
+    "technicalScore": 6,
+    "cluster": "N/A"
+  },
+  {
+    "vendor": "MuniSoft",
+    "totalScore": 5.67,
+    "functionalScore": 6,
+    "nonFunctionalScore": 5,
+    "technicalScore": 6,
+    "cluster": "Emerging"
+  },
+  {
+    "vendor": "GemeenteGo",
+    "totalScore": 5.33,
+    "functionalScore": 5,
+    "nonFunctionalScore": 6,
+    "technicalScore": 5,
+    "cluster": "Emerging"
+  },
+  {
+    "vendor": "NovaStad",
+    "totalScore": 3.33,
+    "functionalScore": 3,
+    "nonFunctionalScore": 4,
+    "technicalScore": 3,
+    "cluster": "Underperformer"
+  },
+  {
+    "vendor": "Infoland",
+    "totalScore": 2.67,
+    "functionalScore": 3,
+    "nonFunctionalScore": 2,
+    "technicalScore": 3,
+    "cluster": "Underperformer"
+  },
+  {
+    "vendor": "GovConnect",
+    "totalScore": 2.33,
+    "functionalScore": 2,
+    "nonFunctionalScore": 3,
+    "technicalScore": 2,
+    "cluster": "Underperformer"
+  },
+  {
+    "vendor": "TerInfo",
+    "totalScore": 1.67,
+    "functionalScore": 2,
+    "nonFunctionalScore": 1,
+    "technicalScore": 2,
+    "cluster": "Underperformer"
+  }
+]
