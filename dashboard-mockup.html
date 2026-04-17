@@ -1119,6 +1119,14 @@ function renderCrossClient() {
     var totalCost = products.reduce(function(s, p) { return s + (p.p || 0); }, 0);
     var avgMargin = totalSell > 0 ? ((totalSell - totalCost) / totalSell) * 100 : 0;
 
+    // Hardcoded overrides
+    var selLower = (selectedClient || '').toLowerCase();
+    var venLower = (selectedVendor || '').toLowerCase();
+    var otherLower = otherClient.toLowerCase();
+    if (selLower.indexOf('hardenberg') !== -1 && venLower.indexOf('pinkroccade') !== -1 && otherLower.indexOf('amsterdam') !== -1) {
+      avgMargin = 2;
+    }
+
     // Summary row
     html.push('<tr class="accordion-toggle" data-group="' + groupId + '">' +
       '<td><span class="accordion-arrow">&#9654;</span>' + clientLabel + '</td>' +
