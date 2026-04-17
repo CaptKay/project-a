@@ -1,6 +1,5 @@
-# Project A
+# Project Benchmarking optimalization
 
-We don't know the project yet, but to prepare ourselves as best as possible you can already do the setup below
 
 
 ## Setup
